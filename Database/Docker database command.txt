@@ -1,0 +1,7 @@
+docker run --name heavy-db ^ -e POSTGRES_USER=hewi ^ -e POSTGRES_PASSWORD=strongpassword ^ -e POSTGRES_DB=heavydatabase ^ -p 5432:5432 ^ -d postgres
+
+Sprawdzenie procesów na porcie Bazy danych:
+netstat -ano | findstr :5432
+
+Zamknięcie niepotrzebnych procesów:
+taskkill /PID 19788 /F
