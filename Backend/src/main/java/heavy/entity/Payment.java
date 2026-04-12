@@ -30,10 +30,10 @@ public class Payment {
     @Column(nullable = false, length = 10)
     private String currency;
 
-    @Column(name = "external_transaction_id", length = 255)
+    @Column(name = "external_transaction_id")
     private String externalTransactionId;
 
-    @Column(name = "external_session_id", length = 255)
+    @Column(name = "external_session_id")
     private String externalSessionId;
 
     @Enumerated(EnumType.STRING)
@@ -46,7 +46,7 @@ public class Payment {
     @Column(name = "platform_fee", precision = 10, scale = 2)
     private BigDecimal platformFee;
 
-    // JSONB -> najczęściej String albo JsonNode
+    // JSONB -> String albo JsonNode
     @Column(columnDefinition = "jsonb")
     private String rawResponse;
 
