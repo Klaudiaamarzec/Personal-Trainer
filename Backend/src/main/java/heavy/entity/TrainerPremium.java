@@ -18,7 +18,7 @@ public class TrainerPremium {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     @Column(name="start_date")
     private LocalDateTime startDate;

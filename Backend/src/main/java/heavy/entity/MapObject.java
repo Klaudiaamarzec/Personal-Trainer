@@ -19,7 +19,7 @@ public class MapObject {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     @NotNull
     @Column(name="latitude", nullable = false, precision = 10, scale = 8)
