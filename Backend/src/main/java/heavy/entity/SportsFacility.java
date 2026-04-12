@@ -28,6 +28,15 @@ public class SportsFacility {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "website", columnDefinition = "TEXT")
+    private String website;
+
+    @Column(name = "rating_average")
+    private Float ratingAverage;
+
+    @Column(name = "rating_count")
+    private Integer ratingCount = 0;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "map_object_id")
     private MapObject object;

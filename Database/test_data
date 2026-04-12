@@ -1,0 +1,416 @@
+INSERT INTO users (username, email, password, phone_number, role)
+VALUES
+    ('john_doe', 'john@example.com', 'hashed_pw_1', '+48111111111', 'CUSTOMER'),
+    ('anna_nowak', 'anna@example.com', 'hashed_pw_2', '+48111111112', 'CUSTOMER'),
+    ('michal_kowal', 'michal@example.com', 'hashed_pw_3', '+48111111113', 'TRAINER'),
+    ('kasia_fit', 'kasia@example.com', 'hashed_pw_4', '+48111111114', 'TRAINER'),
+    ('fit_center_pl', 'fitcenter@example.com', 'hashed_pw_5', '+48111111115', 'SPORTS_FACILITY'),
+
+    ('tomek_run', 'tomek@example.com', 'hashed_pw_6', '+48111111116', 'CUSTOMER'),
+    ('ewa_sport', 'ewa@example.com', 'hashed_pw_7', '+48111111117', 'CUSTOMER'),
+    ('pawel_strength', 'pawel@example.com', 'hashed_pw_8', '+48111111118', 'TRAINER'),
+    ('ola_yoga', 'ola@example.com', 'hashed_pw_9', '+48111111119', 'TRAINER'),
+    ('gym_szczecin', 'gym@example.com', 'hashed_pw_10', '+48111111120', 'SPORTS_FACILITY'),
+
+    ('adam_nowak', 'adam@example.com', 'hashed_pw_11', '+48111111121', 'CUSTOMER'),
+    ('zosia_k', 'zosia@example.com', 'hashed_pw_12', '+48111111122', 'CUSTOMER'),
+    ('lukasz_pt', 'lukasz@example.com', 'hashed_pw_13', '+48111111123', 'TRAINER'),
+    ('ania_run', 'ania@example.com', 'hashed_pw_14', '+48111111124', 'CUSTOMER'),
+    ('crossfit_zone', 'crossfit@example.com', 'hashed_pw_15', '+48111111125', 'SPORTS_FACILITY'),
+
+    ('karol_box', 'karol@example.com', 'hashed_pw_16', '+48111111126', 'TRAINER'),
+    ('magda_fit', 'magda@example.com', 'hashed_pw_17', '+48111111127', 'CUSTOMER'),
+    ('fitness_lab', 'lab@example.com', 'hashed_pw_18', '+48111111128', 'SPORTS_FACILITY'),
+    ('piotr_coach', 'piotr@example.com', 'hashed_pw_19', '+48111111129', 'TRAINER'),
+    ('natalia_sport', 'natalia@example.com', 'hashed_pw_20', '+48111111130', 'CUSTOMER');
+
+INSERT INTO map_type (name)
+VALUES
+    ('SPORTS_FACILITY'),
+    ('TRAINING_SPOT'),
+    ('SPORT_EVENT');
+
+INSERT INTO map_object (latitude, longitude, address, city, country, type_id)
+VALUES
+(53.428543, 14.552812, 'ul. Wojska Polskiego 12', 'Szczecin', 'Poland', 1),
+(53.438120, 14.542300, 'ul. Krzywoustego 45', 'Szczecin', 'Poland', 3),
+(52.229675, 21.012230, 'ul. Marszałkowska 100', 'Warszawa', 'Poland', 1),
+(52.231500, 21.006800, 'ul. Mokotowska 5', 'Warszawa', 'Poland', 1),
+(50.064650, 19.944980, 'ul. Floriańska 20', 'Kraków', 'Poland', 3),
+(50.061430, 19.936580, 'ul. Dietla 66', 'Kraków', 'Poland', 1),
+(54.352025, 18.646638, 'ul. Długa 10', 'Gdańsk', 'Poland', 1),
+(54.370200, 18.611500, 'ul. Wrzeszczańska 22', 'Gdańsk', 'Poland', 2),
+(52.406376, 16.925168, 'ul. Półwiejska 30', 'Poznań', 'Poland', 3),
+(52.400900, 16.919600, 'ul. Głogowska 15', 'Poznań', 'Poland', 1);
+
+INSERT INTO trainer (user_id, first_name, last_name, city, country, bio, experience, has_certificate, rating_average, rating_count, payment_account_id)
+VALUES
+    (3, 'Michał', 'Kowal', 'Szczecin', 'Poland', 'Strength coach', 6, TRUE, 4.8, 120, 'acc_001'),
+    (4, 'Kasia', 'Fit', 'Warsaw', 'Poland', 'Yoga instructor', 4, TRUE, 4.9, 200, 'acc_002'),
+    (8, 'Paweł', 'Strength', 'Gdansk', 'Poland', 'Powerlifting coach', 8, TRUE, 4.7, 150, 'acc_003'),
+    (9, 'Ola', 'Yoga', 'Krakow', 'Poland', 'Yoga & mobility', 5, TRUE, 4.9, 180, 'acc_004'),
+    (13, 'Łukasz', 'PT', 'Poznan', 'Poland', 'Personal trainer', 7, TRUE, 4.6, 90, 'acc_005'),
+    (16, 'Karol', 'Box', 'Szczecin', 'Poland', 'Boxing coach', 10, TRUE, 4.8, 300, 'acc_006'),
+    (19, 'Piotr', 'Coach', 'Lodz', 'Poland', 'Fitness coach', 9, TRUE, 4.7, 210, 'acc_007');
+
+INSERT INTO customer (user_id, first_name, last_name)
+VALUES
+    (1, 'John', 'Doe'),
+    (2, 'Anna', 'Nowak'),
+    (6, 'Tomek', 'Run'),
+    (7, 'Ewa', 'Sport'),
+    (11, 'Adam', 'Nowak'),
+    (12, 'Zosia', 'K'),
+    (14, 'Ania', 'Run'),
+    (17, 'Magda', 'Fit'),
+    (20, 'Natalia', 'Sport');
+
+INSERT INTO sports_facility (user_id, name, description, map_object_id)
+VALUES
+    (5, 'Fit Center PL', 'Modern gym in city center', 11),
+    (10, 'Gym Szczecin', '24/7 fitness club', 15),
+    (15, 'Crossfit Zone', 'Crossfit and strength training', 13),
+    (18, 'Fitness Lab', 'Premium training facility', 12);
+
+INSERT INTO product_type (name)
+VALUES
+    ('Personal Coaching'),
+    ('Training Plan'),
+    ('Meal Plan'),
+    ('Custom Meal Plan'),
+    ('E-book');
+
+INSERT INTO trainer_premium (trainer_id, start_date, end_date, status)
+VALUES
+(3,  '2025-01-01 10:00:00', '2026-12-31 23:59:59', 'ACTIVE'),
+(8,  '2025-03-15 10:00:00', '2026-03-15 10:00:00', 'ACTIVE'),
+(9,  '2024-01-01 10:00:00', '2025-01-01 10:00:00', 'EXPIRED'),
+(16, '2025-02-01 10:00:00', '2026-02-01 10:00:00', 'CANCELLED');
+
+INSERT INTO item (type, title, description, price, currency)
+VALUES
+('PRODUCT', '12 Week Strength Program', 'Full powerbuilding training plan', 199.00, 'PLN'),
+('PRODUCT', 'Fat Loss Meal Plan', 'Nutrition plan for fat loss', 149.00, 'PLN'),
+('PRODUCT', 'Custom Coaching Plan', '1:1 personalized coaching plan', 399.00, 'PLN'),
+('PRODUCT', 'Yoga Mobility Guide', 'Flexibility and mobility ebook', 89.00, 'PLN'),
+('EVENT', 'Szczecin Fitness Bootcamp', 'Outdoor group workout session', 59.00, 'PLN'),
+('EVENT', 'Crossfit Challenge 2026', 'Competitive crossfit event', 99.00, 'PLN'),
+('EVENT', 'Yoga Morning Flow', 'Morning yoga session in park', 39.00, 'PLN'),
+('PREMIUM', 'Trainer Premium Subscription', 'Premium trainer visibility plan', 45.00, 'PLN'),
+('PREMIUM', 'Trainer Boost Plan', 'Boost profile ranking', 55.00, 'PLN');
+
+INSERT INTO product (
+    item_id, trainer_id, gender, image_url, file_url, file_name,
+    is_active, duration_days, product_type_id
+)
+VALUES
+    (1, 3, 'MALE', null, null, null, TRUE, 84, 2),
+    (2, 4, 'FEMALE', null, null, null, TRUE, 30, 3),
+    (3, 8, NULL, null, null, null, TRUE, 90, 1),
+    (4, 9, 'UNISEX', null, null, null, TRUE, 60, 5);
+
+INSERT INTO sport_event (
+    item_id, organizer_id, map_object_id, photo_url,
+    people_limit, visibility, event_date
+)
+VALUES
+    (5, 10, 15, null, 30, 'PUBLIC', '2026-06-01 10:00:00'),
+    (6, 13, 13, null, 50, 'PUBLIC', '2026-07-15 12:00:00'),
+    (7, 18, 12, null, 20, 'PUBLIC', '2026-05-20 08:00:00');
+
+INSERT INTO premium (item_id, duration_days)
+VALUES
+    (8, 30),
+    (9, 90);
+
+INSERT INTO membership_plan (id, name, description, price, duration_days, sports_facility_id)
+VALUES
+-- Fit Center PL (user_id = 5)
+(1, 'Fit Center Basic Monthly', 'Dostęp do siłowni w godzinach standardowych', 99.00, 30, 5),
+(2, 'Fit Center Premium Monthly', 'Nielimitowany dostęp + zajęcia grupowe', 199.00, 30, 5),
+(3, 'Gym Szczecin Basic', 'Dostęp 24/7 do siłowni', 89.00, 30, 10),
+(4, 'Gym Szczecin Year Pass', 'Pełny roczny dostęp 24/7', 999.00, 365, 10),
+(5, 'Crossfit Zone Monthly', 'Dostęp do treningów crossfit', 129.00, 30, 15);
+
+INSERT INTO sport (name)
+VALUES
+-- siłownia / siła
+('Bodybuilding'),
+('Powerlifting'),
+('Weightlifting (Olympic)'),
+('Strength Training'),
+('Hypertrophy Training'),
+('Functional Strength Training'),
+
+-- crossfit / functional
+('CrossFit'),
+('Functional Training'),
+('WOD Training'),
+('Circuit Training'),
+('Metabolic Conditioning (MetCon)'),
+
+-- fitness ogólny
+('Fitness'),
+('General Conditioning'),
+('Body Shaping'),
+('Body Toning'),
+('Core Training'),
+('Abs Training'),
+
+-- cardio
+('Cardio Training'),
+('HIIT'),
+('Interval Training'),
+('Endurance Training'),
+('Stair Climbing'),
+('Treadmill Running'),
+('Indoor Cycling'),
+('Spinning'),
+
+-- treningi grupowe
+('Group Fitness'),
+('Aerobics'),
+('Step Aerobics'),
+('Dance Fitness'),
+('Zumba'),
+('Body Pump'),
+
+-- mobility / recovery
+('Stretching'),
+('Mobility Training'),
+('Recovery Training'),
+('Regeneration Training'),
+('Foam Rolling'),
+('Myofascial Release'),
+
+-- joga / pilates
+('Yoga'),
+('Power Yoga'),
+('Hatha Yoga'),
+('Vinyasa Yoga'),
+('Ashtanga Yoga'),
+('Pilates'),
+('Reformer Pilates'),
+
+-- kalistenika / bodyweight
+('Calisthenics'),
+('Street Workout'),
+('Bodyweight Training'),
+('Gymnastics Strength Training'),
+
+-- sporty bojowe (często w gymach)
+('Boxing'),
+('Kickboxing'),
+('Muay Thai'),
+('MMA Training'),
+('Self-Defense Training'),
+
+-- specjalistyczne fitness
+('Bootcamp Training'),
+('Athletic Performance Training'),
+('Speed and Agility Training'),
+('Plyometric Training'),
+('Explosive Power Training'),
+('Functional Bodybuilding'),
+
+-- wellness / lekkie
+('Light Fitness'),
+('Senior Fitness'),
+('Rehabilitation Training'),
+('Posture Correction Training');
+
+INSERT INTO user_sport (user_id, sport_id)
+VALUES
+-- =========================
+-- TRAINER: Michał Kowal (3) - strength
+-- =========================
+(3, 2),  -- Powerlifting
+(3, 4),  -- Strength Training
+(3, 1),  -- Bodybuilding
+(3, 6),  -- Functional Strength Training
+
+-- =========================
+-- TRAINER: Kasia Fit (4) - yoga
+-- =========================
+(4, 45), -- Yoga
+(4, 46), -- Power Yoga
+(4, 48), -- Vinyasa Yoga
+(4, 50), -- Ashtanga Yoga
+(4, 58), -- Pilates
+
+-- =========================
+-- TRAINER: Paweł Strength (8) - crossfit / performance
+-- =========================
+(8, 7),  -- CrossFit
+(8, 10), -- Circuit Training
+(8, 11), -- MetCon
+(8, 21), -- HIIT
+(8, 62), -- Athletic Performance Training
+
+-- =========================
+-- TRAINER: Karol Box (16) - combat sports
+-- =========================
+(16, 36), -- Boxing
+(16, 37), -- Kickboxing
+(16, 38), -- Muay Thai
+(16, 39), -- MMA Training
+(16, 40), -- Self-Defense Training
+
+-- =========================
+-- SPORTS FACILITY: Gym Szczecin (10)
+-- =========================
+(10, 1),
+(10, 4),
+(10, 7),
+(10, 19),
+(10, 21),
+(10, 22),
+
+-- =========================
+-- SPORTS FACILITY: Crossfit Zone (15)
+-- =========================
+(15, 7),
+(15, 10),
+(15, 11),
+(15, 21),
+(15, 62);
+
+INSERT INTO event_sport (sport_event_id, sport_id)
+VALUES
+    (5, 8),
+    (5, 19),
+    (5, 20),
+    (5, 21),
+
+    (6, 7),
+    (6, 10),
+    (6, 11),
+    (6, 4),
+    (6, 21),
+
+    (7, 45),
+    (7, 47),
+    (7, 57),
+    (7, 58);
+
+INSERT INTO event_participation (event_id, user_id)
+VALUES
+    (5, 2),
+    (5, 7),
+    (5, 20),
+
+    (6, 6),
+    (6, 7),
+    (6, 14),
+    (6, 17),
+
+    (7, 2),
+    (7, 7),
+    (7, 12),
+    (7, 14),
+    (7, 20);
+
+INSERT INTO trainer_subscription (trainer_id, customer_id, start_date, end_date, status)
+VALUES
+    (4, 2, '2026-03-10 10:00:00', '2026-04-10 10:00:00', 'ACTIVE'),
+    (8, 14, '2026-03-15 10:00:00', '2026-04-15 10:00:00', 'ACTIVE');
+
+INSERT INTO orders (customer_id, total_price, currency, status, created_at)
+VALUES
+    (1, 398.00, 'PLN', 'PENDING', '2026-03-01 12:00:00'),
+    (2, 149.00, 'PLN', 'PAID', '2026-03-02 14:30:00'),
+    (6, 399.00, 'PLN', 'PAID', '2026-03-03 09:15:00'),
+    (14, 99.00, 'PLN', 'FAILED', '2026-03-06 16:10:00'),
+    (20, 55.00, 'PLN', 'PENDING', '2026-03-08 20:00:00'),
+    (2, 299.00, 'PLN', 'PAID', '2026-03-09 13:40:00'),
+    (1, 45.00, 'PLN', 'PAID', '2026-03-10 08:25:00');
+
+INSERT INTO payment (
+    order_id, amount, currency, external_transaction_id,
+    external_session_id, status, provider,
+    platform_fee, raw_response, trainer_payout_amount,
+    created_at, paid_at
+)
+VALUES
+    (1, 398.00, 'PLN', 'tx_001', 'sess_001', 'PENDING', 'STRIPE', 19.90, NULL, 159.20, '2026-03-01 12:01:00', NULL),
+    (2, 149.00, 'PLN', 'tx_002', 'sess_002', 'PAID', 'STRIPE', 14.90, NULL, 119.20, '2026-03-02 14:31:00', '2026-03-02 14:32:00'),
+    (3, 399.00, 'PLN', 'tx_003', 'sess_003', 'PAID', 'STRIPE', 39.90, NULL, 319.20, '2026-03-03 09:16:00', '2026-03-03 09:17:00'),
+    (4, 99.00,  'PLN', 'tx_006', 'sess_006', 'FAILED', 'STRIPE', 0.00,  NULL, 0.00,    '2026-03-06 16:11:00', NULL),
+    (5, 55.00,  'PLN', 'tx_008', 'sess_008', 'PENDING', 'STRIPE', 5.50,  NULL, 44.00,    '2026-03-08 20:01:00', NULL),
+    (6, 299.00, 'PLN', 'tx_009', 'sess_009', 'PAID', 'STRIPE', 29.90, NULL, 239.20, '2026-03-09 13:41:00', '2026-03-09 13:42:00'),
+    (7, 45.00, 'PLN', 'tx_010', 'sess_010', 'PAID', 'STRIPE', 4.50, NULL, 36.00, '2026-03-10 08:26:00', '2026-03-10 08:27:00');
+
+INSERT INTO order_item (order_id, item_id, quantity, price_at_purchase)
+VALUES
+    (1, 1, 1, 199.00),
+    (2, 2, 1, 149.00),
+    (3, 3, 1, 399.00),
+    (4, 4, 1, 89.00),
+
+    (5, 5, 1, 59.00),
+    (6, 6, 1, 99.00),
+    (7, 7, 1, 39.00),
+
+    (1, 8, 1, 45.00),
+    (2, 9, 1, 55.00),
+    (3, 1, 2, 199.00);
+
+INSERT INTO chat (id) VALUES (1), (2), (3);
+
+INSERT INTO chat_member (chat_id, user_id)
+VALUES
+    (1, 1), (1, 2), (1, 6), (1, 7),
+
+    (2, 3), (2, 11),
+
+    (3, 5), (3, 1), (3, 2);
+
+INSERT INTO message (chat_id, sender_id, content, is_read, created_at)
+VALUES
+    (1, 1, 'Hej, kto idzie na trening jutro?', FALSE, '2026-03-01 10:00:00'),
+    (1, 2, 'Ja będę na pewno 💪', TRUE, '2026-03-01 10:02:00'),
+    (1, 6, 'Też się piszę!', TRUE, '2026-03-01 10:05:00'),
+    (1, 7, 'O której start?', FALSE, '2026-03-01 10:06:00'),
+
+    (2, 3, 'Cześć, chciałbym poprawić technikę martwego ciągu', TRUE, '2026-03-02 12:00:00'),
+    (2, 11, 'Jasne, ustawimy plan na 4 tygodnie', FALSE, '2026-03-02 12:05:00'),
+    (2, 3, 'Super, kiedy możemy zacząć?', TRUE, '2026-03-02 12:10:00'),
+
+    (3, 5, 'Czy są jeszcze miejsca na bootcamp?', TRUE, '2026-03-03 09:00:00'),
+    (3, 1, 'Tak, zostało kilka wolnych miejsc', TRUE, '2026-03-03 09:02:00'),
+    (3, 2, 'Ja też się zapisuję!', FALSE, '2026-03-03 09:03:00'),
+    (3, 5, 'Potwierdzam zapis 👍', FALSE, '2026-03-03 09:05:00');
+
+INSERT INTO review (author_id, target_id, rating, comment, created_at)
+VALUES
+    (1, 3, 5, 'Świetny trener, bardzo polecam!', '2026-03-01 12:00:00'),
+    (2, 3, 4, 'Dobre treningi, ale czasem ciężkie 😅', '2026-03-02 13:00:00'),
+    (6, 4, 5, 'Super zajęcia jogi!', '2026-03-03 09:00:00'),
+    (7, 8, 5, 'Mega profesjonalne podejście', '2026-03-04 10:30:00'),
+    (11, 16, 4, 'Dobry trener boksu', '2026-03-05 11:00:00'),
+    (14, 9, 5, 'Uwielbiam te zajęcia!', '2026-03-06 08:00:00'),
+    (17, 19, 4, 'Solidny plan treningowy', '2026-03-07 15:00:00'),
+
+    (1, 5, 5, 'Świetna siłownia!', '2026-03-08 16:00:00'),
+    (2, 10, 4, 'Dużo sprzętu i fajna atmosfera', '2026-03-09 17:00:00'),
+    (6, 15, 5, 'Najlepszy crossfit w mieście', '2026-03-10 18:00:00');
+
+
+INSERT INTO user_favorite (user_id, item_id, created_at)
+VALUES
+    (2, 2, '2026-03-02 11:00:00'),
+    (2, 7, '2026-03-02 11:10:00'),
+    (2, 3, '2026-03-02 11:10:00'),
+    (2, 4, '2026-03-02 11:10:00'),
+
+    (6, 3, '2026-03-03 12:00:00'),
+    (6, 6, '2026-03-03 12:15:00'),
+
+    (14, 2, '2026-03-06 15:00:00'),
+    (14, 5, '2026-03-06 15:05:00'),
+
+    (20, 4, '2026-03-08 17:00:00'),
+    (20, 5, '2026-03-08 17:00:00'),
+    (20, 6, '2026-03-08 17:00:00'),
+    (20, 2, '2026-03-08 17:00:00'),
+    (20, 7, '2026-03-08 17:20:00');
