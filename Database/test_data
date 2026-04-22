@@ -80,12 +80,12 @@ VALUES
     ('Custom Meal Plan'),
     ('E-book');
 
-INSERT INTO trainer_premium (trainer_id, start_date, end_date, status)
+INSERT INTO trainer_premium (trainer_id, start_date, end_date)
 VALUES
-(3,  '2025-01-01 10:00:00', '2026-12-31 23:59:59', 'ACTIVE'),
-(8,  '2025-03-15 10:00:00', '2026-03-15 10:00:00', 'ACTIVE'),
-(9,  '2024-01-01 10:00:00', '2025-01-01 10:00:00', 'EXPIRED'),
-(16, '2025-02-01 10:00:00', '2026-02-01 10:00:00', 'CANCELLED');
+(3,  '2025-01-01 10:00:00', '2026-12-31 23:59:59'),
+(8,  '2025-03-15 10:00:00', '2026-03-15 10:00:00'),
+(9,  '2024-01-01 10:00:00', '2025-01-01 10:00:00'),
+(16, '2025-02-01 10:00:00', '2026-02-01 10:00:00');
 
 INSERT INTO item (type, title, description, price, currency)
 VALUES

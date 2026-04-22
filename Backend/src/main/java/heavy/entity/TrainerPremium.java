@@ -30,8 +30,4 @@ public class TrainerPremium {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trainer_id")
     private Trainer trainer;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status")
-    private SubscriptionStatus status = SubscriptionStatus.ACTIVE;
 }

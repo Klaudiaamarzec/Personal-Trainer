@@ -21,7 +21,7 @@ public class MembershipPlan {
     private Long id;
 
     @NotBlank
-    @Column(name="name", length = 255,  nullable = false)
+    @Column(name="name", nullable = false)
     private String name;
 
     @Column(name="description", columnDefinition = "TEXT")
