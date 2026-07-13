@@ -72,6 +72,7 @@ CREATE TABLE sports_facility (
 CREATE TABLE trainer_premium (
     id BIGSERIAL PRIMARY KEY,
     trainer_id BIGINT REFERENCES trainer(user_id),
+    premium_id BIGINT REFERENCES premium(item_id),
     start_date TIMESTAMP,
     end_date TIMESTAMP NOT NULL
 );

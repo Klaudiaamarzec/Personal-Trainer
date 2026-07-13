@@ -1,6 +1,5 @@
 package heavy.entity;
 
-import heavy.enums.SubscriptionStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -20,14 +19,18 @@ public class TrainerPremium {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trainer_id")
+    private Trainer trainer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "premium_id")
+    private Premium premium;
+
     @Column(name="start_date")
     private LocalDateTime startDate;
 
     @NotNull
     @Column(name="end_date", nullable = false)
     private LocalDateTime endDate;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "trainer_id")
-    private Trainer trainer;
 }

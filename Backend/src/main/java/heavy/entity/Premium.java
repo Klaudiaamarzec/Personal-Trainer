@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,4 +27,7 @@ public class Premium {
     @NotNull
     @Column(name="duration_days", nullable = false)
     private Integer durationDays;
+
+    @OneToMany(mappedBy = "premium")
+    private List<TrainerPremium> trainerPremiums = new ArrayList<>();
 }
