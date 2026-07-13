@@ -20,7 +20,5 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT o FROM Order o WHERE o.status = :status AND o.customer.userId = :customerId ORDER BY o.createdAt DESC")
     List<Order> findByCustomerAndStatus(@Param("customerId") Long customerId, @Param("status") PaymentStatus status);
 
-    boolean existsByCustomer_UserIdAndStatus(Long customerId, PaymentStatus status);
-
     Optional<Order> findTopByCustomer_UserIdOrderByCreatedAtDesc(Long customerId);
 }

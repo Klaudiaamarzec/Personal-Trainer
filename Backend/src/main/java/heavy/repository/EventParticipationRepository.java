@@ -16,8 +16,6 @@ public interface EventParticipationRepository extends JpaRepository<EventPartici
 
     List<EventParticipation> findByEvent_ItemId(Long eventId);
 
-    boolean existsByEvent_ItemIdAndUserId(Long eventId, Long userId);
-
     Optional<EventParticipation> findByEvent_ItemIdAndUserId(Long eventId, Long userId);
 
     List<EventParticipation> findByEvent_ItemIdAndStatus(Long eventId, EventParticipationStatus status);
