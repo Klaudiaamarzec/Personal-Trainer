@@ -12,4 +12,6 @@ public interface MembershipPlanRepository extends JpaRepository<MembershipPlan, 
     List<MembershipPlan> findBySportFacility_UserIdOrderByPriceAsc(Long userId);
 
     List<MembershipPlan> findBySportFacility_UserIdOrderByDurationDaysAsc(Long userId);
+
+    List<MembershipPlan> findBySportFacility_UserIdOrderByPriceDesc(Long userId);
 }
