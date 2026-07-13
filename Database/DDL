@@ -1,0 +1,249 @@
+-- 1. ENUMS
+CREATE TYPE user_role AS ENUM ('CUSTOMER', 'TRAINER', 'SPORTS_FACILITY');
+CREATE TYPE item_type AS ENUM ('EVENT', 'PREMIUM', 'PRODUCT');
+CREATE TYPE payment_status AS ENUM ('PENDING', 'REQUIRES_ACTION', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED');
+CREATE TYPE event_participation_status AS ENUM ('TAKE_PART', 'INTERESTED');
+CREATE TYPE subscription_status AS ENUM ('ACTIVE', 'EXPIRED', 'CANCELLED');
+CREATE TYPE visibility_type AS ENUM ('PUBLIC', 'SUBSCRIBERS_ONLY');
+CREATE TYPE payment_provider AS ENUM ('STRIPE', 'PAYU', 'P24');
+
+-- 2. MAIN TABLES (DICTIONARIES AND LOCALIZATION)
+CREATE TABLE map_type (
+                          id SERIAL PRIMARY KEY,
+                          name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE map_object (
+                            id BIGSERIAL PRIMARY KEY,
+                            latitude DECIMAL(10, 8) NOT NULL,
+                            longitude DECIMAL(11, 8) NOT NULL,
+                            address TEXT,
+                            city VARCHAR(100),
+                            country VARCHAR(100),
+                            type_id INT REFERENCES map_type(id)
+);
+
+CREATE TABLE product_type (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);
+
+-- 3. USERS AND PROFILES
+CREATE TABLE users (
+                       id BIGSERIAL  PRIMARY KEY,
+                       username VARCHAR(64) UNIQUE NOT NULL,
+                       email VARCHAR(100) UNIQUE NOT NULL,
+                       password TEXT NOT NULL,
+                       phone_number VARCHAR(30),
+                       role user_role NOT NULL,
+                       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE trainer (
+                         user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                         first_name VARCHAR(100),
+                         last_name VARCHAR(100),
+                         city VARCHAR(100),
+                         country VARCHAR(100),
+                         bio TEXT,
+                         experience INT,
+                         has_certificate BOOLEAN DEFAULT FALSE,
+                         rating_average FLOAT,
+                         rating_count INT DEFAULT 0,
+                         payment_account_id VARCHAR(255)
+);
+
+CREATE TABLE customer (
+                          user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                          first_name VARCHAR(100),
+                          last_name VARCHAR(100)
+);
+
+CREATE TABLE sports_facility (
+                                 user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                                 name VARCHAR(255) NOT NULL,
+                                 website TEXT,
+                                 description TEXT,
+                                 rating_average FLOAT,
+                                 rating_count INT DEFAULT 0,
+                                 map_object_id INT REFERENCES map_object(id)
+);
+
+CREATE TABLE trainer_premium (
+    id BIGSERIAL PRIMARY KEY,
+    trainer_id BIGINT REFERENCES trainer(user_id),
+    start_date TIMESTAMP,
+    end_date TIMESTAMP NOT NULL
+);
+
+-- 4. PRODUCTS, EVENTS, ITEMS
+CREATE TABLE item (
+                      id BIGSERIAL PRIMARY KEY,
+                      type item_type NOT NULL,
+                      title VARCHAR(255) NOT NULL,
+                      description TEXT,
+                      price NUMERIC(10, 2) NOT NULL,
+                      currency VARCHAR(10) DEFAULT 'PLN',
+                      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE product (
+                         item_id BIGINT PRIMARY KEY REFERENCES item(id) ON DELETE CASCADE,
+                         trainer_id BIGINT REFERENCES trainer(user_id),
+                         gender VARCHAR(20),
+                         image_url TEXT,
+                         file_url TEXT,
+                         file_name VARCHAR(255),
+                         is_active BOOLEAN DEFAULT TRUE,
+                         duration_days INT,
+                         product_type_id INT REFERENCES product_type(id)
+);
+
+CREATE TABLE sport_event (
+                             item_id BIGINT PRIMARY KEY REFERENCES item(id) ON DELETE CASCADE,
+                             organizer_id BIGINT REFERENCES users(id),
+                             map_object_id BIGINT REFERENCES map_object(id),
+                             photo_url TEXT,
+                             people_limit INT,
+                             visibility visibility_type DEFAULT 'PUBLIC',
+                             event_date TIMESTAMP NOT NULL
+);
+
+CREATE TABLE premium (
+                         item_id BIGINT PRIMARY KEY REFERENCES item(id) ON DELETE CASCADE,
+                         duration_days INT NOT NULL
+);
+
+CREATE TABLE membership_plan (
+                             id BIGINT PRIMARY KEY,
+                             name VARCHAR(255) NOT NULL,
+                             description TEXT,
+                             price NUMERIC(10, 2) NOT NULL,
+                             duration_days INT NOT NULL,
+                             sports_facility_id BIGINT REFERENCES sports_facility(user_id)
+);
+
+-- 5. RELATIONSHIPS AND SUBSCRIPTIONS
+CREATE TABLE sport (
+                       id SERIAL PRIMARY KEY,
+                       name VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE user_sport (
+                            user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                            sport_id INT REFERENCES sport(id) ON DELETE CASCADE,
+                            PRIMARY KEY (user_id, sport_id)
+);
+
+CREATE TABLE event_sport (
+                            sport_event_id BIGINT REFERENCES sport_event(item_id) ON DELETE CASCADE,
+                            sport_id INT REFERENCES sport(id) ON DELETE CASCADE,
+                            PRIMARY KEY (sport_event_id, sport_id)
+);
+
+CREATE TABLE event_participation (
+                                     id BIGSERIAL PRIMARY KEY,
+                                     event_id BIGINT REFERENCES sport_event(item_id) ON DELETE CASCADE,
+                                     user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                                     status event_participation_status DEFAULT 'INTERESTED',
+                                     UNIQUE(event_id, user_id)
+);
+
+CREATE TABLE trainer_subscription (
+                                      id BIGSERIAL PRIMARY KEY,
+                                      trainer_id BIGINT REFERENCES trainer(user_id),
+                                      customer_id BIGINT REFERENCES customer(user_id),
+                                      start_date TIMESTAMP NOT NULL,
+                                      end_date TIMESTAMP NOT NULL,
+                                      status subscription_status DEFAULT 'ACTIVE'
+);
+
+-- 6. PAYMENTS
+
+CREATE TABLE orders (
+                        id BIGSERIAL PRIMARY KEY,
+                        customer_id BIGINT REFERENCES customer(user_id),
+                        total_price NUMERIC(10, 2) NOT NULL,
+                        currency VARCHAR(10) NOT NULL,
+                        status payment_status DEFAULT 'PENDING',
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE payment (
+                         id BIGSERIAL PRIMARY KEY,
+                         order_id BIGINT REFERENCES orders(id),
+                         amount NUMERIC(10, 2) NOT NULL,
+                         currency VARCHAR(10) NOT NULL,
+                         external_transaction_id VARCHAR(255),
+                         external_session_id VARCHAR(255),
+                         status payment_status DEFAULT 'PENDING',
+                         provider payment_provider,
+                         platform_fee NUMERIC(10, 2),
+                         raw_response JSONB,
+                         trainer_payout_amount NUMERIC(10, 2),
+                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                         paid_at TIMESTAMP
+);
+
+CREATE TABLE order_item (
+                            id BIGSERIAL PRIMARY KEY,
+                            order_id BIGINT REFERENCES orders(id) ON DELETE CASCADE,
+                            item_id BIGINT REFERENCES item(id),
+                            quantity INT DEFAULT 1,
+                            price_at_purchase NUMERIC(10, 2) NOT NULL
+);
+
+-- 7. CHAT AND REVIEWS
+CREATE TABLE chat (
+                      id BIGSERIAL PRIMARY KEY,
+                      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE chat_member (
+                             chat_id BIGINT REFERENCES chat(id) ON DELETE CASCADE,
+                             user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                             PRIMARY KEY (chat_id, user_id)
+);
+
+CREATE TABLE message (
+                         id BIGSERIAL PRIMARY KEY,
+                         chat_id BIGINT REFERENCES chat(id) ON DELETE CASCADE,
+                         sender_id BIGINT REFERENCES users(id),
+                         content TEXT NOT NULL,
+                         is_read BOOLEAN DEFAULT FALSE,
+                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE review (
+                        id BIGSERIAL PRIMARY KEY,
+                        author_id BIGINT REFERENCES users(id),
+                        target_id BIGINT REFERENCES users(id),
+                        rating INT CHECK (rating >= 1 AND rating <= 5),
+                        comment TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE user_favorite (
+                               id BIGSERIAL PRIMARY KEY,
+                               user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                               item_id BIGINT REFERENCES item(id) ON DELETE CASCADE,
+                               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                               UNIQUE(user_id, item_id)
+);
+
+-- 8. INDEXES
+CREATE INDEX idx_item_type ON item(type);
+CREATE INDEX idx_user_role ON users(role);
+CREATE INDEX idx_orders_customer ON orders(customer_id);
+CREATE INDEX idx_payment_status ON payment(status);
+CREATE INDEX idx_trainer_subscription ON trainer_subscription(status);
+CREATE INDEX idx_product_trainer ON product(trainer_id);
+CREATE INDEX idx_event_organizer ON sport_event(organizer_id);
+CREATE INDEX idx_message_chat ON message(chat_id);
+CREATE INDEX idx_event_date ON sport_event(event_date);
+CREATE INDEX idx_trainer_rating ON trainer(rating_average DESC);
+CREATE INDEX idx_map_city ON map_object(city);
+CREATE INDEX idx_chat_member_user ON chat_member(user_id);
+CREATE INDEX idx_user_sport_user_id ON user_sport(user_id);
+CREATE INDEX idx_user_sport_sport_id ON user_sport(sport_id);
+CREATE INDEX idx_user_sport_user_sport ON user_sport(user_id, sport_id);
