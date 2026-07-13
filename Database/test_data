@@ -414,3 +414,29 @@ VALUES
     (20, 6, '2026-03-08 17:00:00'),
     (20, 2, '2026-03-08 17:00:00'),
     (20, 7, '2026-03-08 17:20:00');
+
+    -- ================================================
+    -- PAYMENT FIX - Wyrównanie Total Price w Orders
+    -- ================================================
+
+    -- UPDATE: Zaktualizuj total_price na podstawie sumy order_item
+    UPDATE orders
+    SET total_price = (
+        SELECT COALESCE(SUM(price_at_purchase * quantity), 0)
+        FROM order_item
+        WHERE order_id = orders.id
+    );
+
+    -- VERIFY: Sprawdź czy się zgadza
+    SELECT
+        o.id as order_id,
+        o.total_price,
+        SUM(oi.price_at_purchase * oi.quantity) as items_sum,
+        CASE WHEN o.total_price = SUM(oi.price_at_purchase * oi.quantity)
+                 THEN '✓ OK'
+             ELSE '✗ NIEZGODNOŚĆ'
+            END as status
+    FROM orders o
+             LEFT JOIN order_item oi ON o.id = oi.order_id
+    GROUP BY o.id, o.total_price
+    ORDER BY o.id;
