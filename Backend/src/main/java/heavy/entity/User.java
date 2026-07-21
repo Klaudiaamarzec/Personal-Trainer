@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Set;
 
 import heavy.enums.UserRole;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import lombok.*;
 
 @Getter
@@ -45,7 +47,8 @@ public class User {
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(columnDefinition = "user_role", nullable = false)
     private UserRole role;
 
     @Column(name = "created_at", updatable = false)
