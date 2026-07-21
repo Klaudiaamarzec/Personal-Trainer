@@ -9,6 +9,8 @@ import heavy.repository.CustomerRepository;
 import heavy.repository.SportsFacilityRepository;
 import heavy.repository.TrainerRepository;
 import heavy.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -107,6 +109,23 @@ public class ProfileService {
         return mapToProfile(user);
     }
 
+    public Page<ProfileResponse> searchAdvanced(AdvancedSearchRequest request, Pageable pageable) {
+        validateAdvancedSearchRequest(request, pageable);
+
+        return userRepository.searchAdvanced(
+                normalizeOptional(request.search()),
+                request.role() != null ? request.role().name() : null,
+                normalizeOptional(request.country()),
+                normalizeOptional(request.city()),
+                request.hasCertificate(),
+                request.minExperience(),
+                request.maxExperience(),
+                request.minRating(),
+                normalizeOptional(request.facilityName()),
+                pageable
+        ).map(this::mapToProfile);
+    }
+
     @Transactional
     public ProfileResponse updateProfile(UpdateProfileRequest request) {
         if (request == null || request.userId() == null) {
@@ -189,6 +208,22 @@ public class ProfileService {
         }
         if (request.role() == UserRole.SPORTS_FACILITY && !StringUtils.hasText(request.facilityName())) {
             throw new IllegalArgumentException("Facility name is required for SPORTS_FACILITY role.");
+        }
+    }
+
+    private void validateAdvancedSearchRequest(AdvancedSearchRequest request, Pageable pageable) {
+        if (request == null) {
+            throw new IllegalArgumentException("Search request is required.");
+        }
+        if (pageable == null) {
+            throw new IllegalArgumentException("Page settings are required.");
+        }
+        if (request.minExperience() != null && request.maxExperience() != null
+                && request.minExperience() > request.maxExperience()) {
+            throw new IllegalArgumentException("minExperience cannot be greater than maxExperience.");
+        }
+        if (request.minRating() != null && (request.minRating() < 0f || request.minRating() > 5f)) {
+            throw new IllegalArgumentException("minRating must be between 0 and 5.");
         }
     }
 
@@ -386,6 +421,19 @@ public class ProfileService {
             Long userId,
             String currentPassword,
             String newPassword
+    ) {
+    }
+
+    public record AdvancedSearchRequest(
+            String search,
+            UserRole role,
+            String country,
+            String city,
+            Boolean hasCertificate,
+            Integer minExperience,
+            Integer maxExperience,
+            Float minRating,
+            String facilityName
     ) {
     }
 

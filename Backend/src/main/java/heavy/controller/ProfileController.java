@@ -6,8 +6,12 @@ import heavy.dto.profile.LoginRequestDto;
 import heavy.dto.profile.ProfileResponseDto;
 import heavy.dto.profile.RegisterRequestDto;
 import heavy.dto.profile.UpdateProfileRequestDto;
+import heavy.enums.UserRole;
 import heavy.service.ProfileService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,6 +66,35 @@ public class ProfileController {
     @GetMapping("/by-login")
     public ProfileResponseDto getProfileByLogin(@RequestParam String login) {
         return toProfileResponseDto(profileService.getProfileByLogin(login));
+    }
+
+    @GetMapping("/search")
+    public Page<ProfileResponseDto> searchAdvanced(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) UserRole role,
+            @RequestParam(required = false) String country,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) Boolean hasCertificate,
+            @RequestParam(required = false) Integer minExperience,
+            @RequestParam(required = false) Integer maxExperience,
+            @RequestParam(required = false) Float minRating,
+            @RequestParam(required = false) String facilityName,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        return profileService.searchAdvanced(
+                new ProfileService.AdvancedSearchRequest(
+                        search,
+                        role,
+                        country,
+                        city,
+                        hasCertificate,
+                        minExperience,
+                        maxExperience,
+                        minRating,
+                        facilityName
+                ),
+                pageable
+        ).map(this::toProfileResponseDto);
     }
 
     @PatchMapping("/{userId}")
