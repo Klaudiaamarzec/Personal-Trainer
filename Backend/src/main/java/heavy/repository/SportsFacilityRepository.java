@@ -14,43 +14,43 @@ public interface SportsFacilityRepository extends JpaRepository<SportsFacility, 
 
     Optional<SportsFacility> findByUser_Id(Long userId);
 
-    @Query(
-            value = """
-            SELECT sf.*
-            FROM sports_facility sf
-            JOIN users u ON u.id = sf.user_id
-            LEFT JOIN map_object mo ON mo.id = sf.map_object_id
-            WHERE (LOWER(sf.name) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(COALESCE(sf.description, '')) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')))
-              AND (:minRating IS NULL OR sf.rating_average >= :minRating)
-              AND (:city IS NULL OR LOWER(mo.city) = LOWER(CAST(:city AS text)))
-              AND (:country IS NULL OR LOWER(mo.country) = LOWER(CAST(:country AS text)))
-            ORDER BY sf.rating_average DESC NULLS LAST
-            """,
-            countQuery = """
-            SELECT COUNT(*)
-            FROM sports_facility sf
-            JOIN users u ON u.id = sf.user_id
-            LEFT JOIN map_object mo ON mo.id = sf.map_object_id
-            WHERE (LOWER(sf.name) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(COALESCE(sf.description, '')) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
-                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')))
-              AND (:minRating IS NULL OR sf.rating_average >= :minRating)
-              AND (:city IS NULL OR LOWER(mo.city) = LOWER(CAST(:city AS text)))
-              AND (:country IS NULL OR LOWER(mo.country) = LOWER(CAST(:country AS text)))
-            """,
-            nativeQuery = true
-    )
-    Page<SportsFacility> searchAdvanced(
-            @Param("search") String search,
-            @Param("minRating") Float minRating,
-            @Param("city") String city,
-            @Param("country") String country,
-            Pageable pageable
-    );
+//    @Query(
+//            value = """
+//            SELECT sf.*
+//            FROM sports_facility sf
+//            JOIN users u ON u.id = sf.user_id
+//            LEFT JOIN map_object mo ON mo.id = sf.map_object_id
+//            WHERE (LOWER(sf.name) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(COALESCE(sf.description, '')) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')))
+//              AND (:minRating IS NULL OR sf.rating_average >= :minRating)
+//              AND (:city IS NULL OR LOWER(mo.city) = LOWER(CAST(:city AS text)))
+//              AND (:country IS NULL OR LOWER(mo.country) = LOWER(CAST(:country AS text)))
+//            ORDER BY sf.rating_average DESC NULLS LAST
+//            """,
+//            countQuery = """
+//            SELECT COUNT(*)
+//            FROM sports_facility sf
+//            JOIN users u ON u.id = sf.user_id
+//            LEFT JOIN map_object mo ON mo.id = sf.map_object_id
+//            WHERE (LOWER(sf.name) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(COALESCE(sf.description, '')) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))
+//                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')))
+//              AND (:minRating IS NULL OR sf.rating_average >= :minRating)
+//              AND (:city IS NULL OR LOWER(mo.city) = LOWER(CAST(:city AS text)))
+//              AND (:country IS NULL OR LOWER(mo.country) = LOWER(CAST(:country AS text)))
+//            """,
+//            nativeQuery = true
+//    )
+//    Page<SportsFacility> searchAdvanced(
+//            @Param("search") String search,
+//            @Param("minRating") Float minRating,
+//            @Param("city") String city,
+//            @Param("country") String country,
+//            Pageable pageable
+//    );
 
     @Query("""
         SELECT f

@@ -1,7 +1,7 @@
 package heavy.repository;
 
 import heavy.entity.SportsFacility;
-import heavy.entity.Trainer;
+import heavy.entity.User;
 import heavy.enums.UserRole;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,34 +52,47 @@ class ProfileTest {
 
     @Test
     void shouldSearchTrainerAdvanced() {
-        var result = trainerRepository.searchAdvanced(
+        var result = userRepository.searchAdvanced(
                 "coach",
+                "TRAINER",
                 "Poland",
                 "Szczecin",
                 true,
                 5,
                 10,
                 4.7f,
+                null,
                 PageRequest.of(0, 10)
         );
 
         assertThat(result.getContent())
-                .extracting(Trainer::getUserId)
+                .extracting(User::getId)
                 .contains(3L, 16L);
+        assertThat(result.getContent())
+                .extracting(User::getRole)
+                .containsOnly(UserRole.TRAINER);
     }
 
     @Test
     void shouldFindSportsFacilityByUserAndSearchAdvanced() {
         assertThat(sportsFacilityRepository.findByUser_Id(5L)).isPresent();
 
-        var search = sportsFacilityRepository.searchAdvanced(
+        var search = userRepository.searchAdvanced(
                 "gym",
+                "SPORTS_FACILITY",
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
+                "gym",
                 PageRequest.of(0, 10)
         );
         assertThat(search.getTotalElements()).isGreaterThanOrEqualTo(1);
+        assertThat(search.getContent())
+                .extracting(User::getRole)
+                .containsOnly(UserRole.SPORTS_FACILITY);
 
         var nearby = sportsFacilityRepository.findNearby(
                 java.math.BigDecimal.ZERO,
