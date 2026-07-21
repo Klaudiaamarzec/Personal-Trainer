@@ -4,6 +4,8 @@ import heavy.enums.SubscriptionStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.time.LocalDateTime;
 
@@ -29,7 +31,8 @@ public class TrainerSubscription {
     private LocalDateTime endDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(columnDefinition = "subscription_status", nullable = false)
     private SubscriptionStatus status = SubscriptionStatus.ACTIVE;
 
     @ManyToOne(fetch = FetchType.LAZY)

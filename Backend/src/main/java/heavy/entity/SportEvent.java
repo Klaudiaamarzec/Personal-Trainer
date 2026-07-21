@@ -4,6 +4,8 @@ import heavy.enums.VisibilityType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,7 +37,8 @@ public class SportEvent {
     private Integer peopleLimit;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="visibility")
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(name = "visibility", columnDefinition = "visibility_type")
     private VisibilityType visibility;
 
     @NotNull

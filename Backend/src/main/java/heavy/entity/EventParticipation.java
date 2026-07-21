@@ -3,6 +3,8 @@ package heavy.entity;
 import heavy.enums.EventParticipationStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 @Getter
 @Setter
@@ -31,6 +33,7 @@ public class EventParticipation {
     private User user;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(columnDefinition = "event_participation_status", nullable = false)
     private EventParticipationStatus status = EventParticipationStatus.INTERESTED;
 }

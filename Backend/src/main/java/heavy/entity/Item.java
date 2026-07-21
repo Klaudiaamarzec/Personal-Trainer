@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -39,7 +41,8 @@ public class Item {
     private String currency = "PLN";
 
     @Enumerated(EnumType.STRING)
-    @Column(name="type", nullable = false)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(name = "type", columnDefinition = "item_type", nullable = false)
     private ItemType type;
 
     @Column(name = "created_at", updatable = false)
