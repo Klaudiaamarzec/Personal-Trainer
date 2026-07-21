@@ -18,7 +18,13 @@ public interface EventParticipationRepository extends JpaRepository<EventPartici
 
     Optional<EventParticipation> findByEvent_ItemIdAndUserId(Long eventId, Long userId);
 
-    List<EventParticipation> findByEvent_ItemIdAndStatus(Long eventId, EventParticipationStatus status);
+    @Query(value = """
+    SELECT *
+    FROM event_participation ep
+    WHERE ep.event_id = :eventId
+      AND ep.status = CAST(:#{#status.name()} AS event_participation_status)
+""", nativeQuery = true)
+    List<EventParticipation> findByEvent_ItemIdAndStatus(@Param("eventId") Long eventId, @Param("status") EventParticipationStatus status);
 
     @Query("""
         SELECT ep.user
@@ -27,11 +33,18 @@ public interface EventParticipationRepository extends JpaRepository<EventPartici
     """)
     List<User> findParticipantsByEventId(@Param("eventId") Long eventId);
 
-    @Query("""
-        SELECT ep.user
-        FROM EventParticipation ep
-        WHERE ep.event.itemId = :eventId
-          AND ep.status = 'CONFIRMED'
-    """)
-    List<User> findConfirmedParticipants(@Param("eventId") Long eventId);
+    @Query(value = """
+    SELECT ep.*
+    FROM event_participation ep
+    WHERE ep.event_id = :eventId
+      AND ep.status = CAST('TAKE_PART' AS event_participation_status)
+""", nativeQuery = true)
+    List<EventParticipation> findConfirmedParticipationRows(@Param("eventId") Long eventId);
+
+    default List<User> findConfirmedParticipants(Long eventId) {
+        return findConfirmedParticipationRows(eventId)
+                .stream()
+                .map(EventParticipation::getUser)
+                .toList();
+    }
 }

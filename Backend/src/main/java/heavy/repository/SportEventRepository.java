@@ -13,22 +13,52 @@ import java.time.LocalDateTime;
 
 public interface SportEventRepository extends JpaRepository<SportEvent, Long> {
 
-    @Query("""
-        SELECT e
-        FROM SportEvent e
-        WHERE (LOWER(e.item.title) LIKE LOWER(CONCAT('%', :search, '%'))
-               OR LOWER(e.item.description) LIKE LOWER(CONCAT('%', :search, '%')))
-          AND (:organizerId IS NULL OR e.organizer.id = :organizerId)
-          AND (:sportId IS NULL OR :sportId IN (SELECT s.id FROM e.eventSports s))
-          AND (:visibility IS NULL OR e.visibility = :visibility)
-          AND (:minPrice IS NULL OR e.item.price >= :minPrice)
-          AND (:maxPrice IS NULL OR e.item.price <= :maxPrice)
-          AND (:minPeopleLimit IS NULL OR e.peopleLimit >= :minPeopleLimit)
-          AND (:maxPeopleLimit IS NULL OR e.peopleLimit <= :maxPeopleLimit)
-          AND (:startDate IS NULL OR e.eventDate >= :startDate)
-          AND (:endDate IS NULL OR e.eventDate <= :endDate)
-        ORDER BY e.eventDate ASC
-    """)
+    @Query(
+            value = """
+            SELECT se.*
+            FROM sport_event se
+            JOIN item i ON i.id = se.item_id
+            WHERE (LOWER(i.title) LIKE LOWER(CONCAT('%', COALESCE(CAST(:search AS text), ''), '%'))
+                   OR LOWER(COALESCE(i.description, '')) LIKE LOWER(CONCAT('%', COALESCE(CAST(:search AS text), ''), '%')))
+              AND se.organizer_id = COALESCE(:organizerId, se.organizer_id)
+              AND EXISTS (
+                    SELECT 1
+                    FROM event_sport es
+                    WHERE es.sport_event_id = se.item_id
+                      AND es.sport_id = COALESCE(:sportId, es.sport_id)
+              )
+              AND se.visibility = COALESCE(CAST(:#{#visibility?.name()} AS visibility_type), se.visibility)
+              AND i.price >= COALESCE(:minPrice, i.price)
+              AND i.price <= COALESCE(:maxPrice, i.price)
+              AND se.people_limit >= COALESCE(:minPeopleLimit, se.people_limit)
+              AND se.people_limit <= COALESCE(:maxPeopleLimit, se.people_limit)
+              AND se.event_date >= COALESCE(:startDate, se.event_date)
+              AND se.event_date <= COALESCE(:endDate, se.event_date)
+            ORDER BY se.event_date ASC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM sport_event se
+            JOIN item i ON i.id = se.item_id
+            WHERE (LOWER(i.title) LIKE LOWER(CONCAT('%', COALESCE(CAST(:search AS text), ''), '%'))
+                   OR LOWER(COALESCE(i.description, '')) LIKE LOWER(CONCAT('%', COALESCE(CAST(:search AS text), ''), '%')))
+              AND se.organizer_id = COALESCE(:organizerId, se.organizer_id)
+              AND EXISTS (
+                    SELECT 1
+                    FROM event_sport es
+                    WHERE es.sport_event_id = se.item_id
+                      AND es.sport_id = COALESCE(:sportId, es.sport_id)
+              )
+              AND se.visibility = COALESCE(CAST(:#{#visibility?.name()} AS visibility_type), se.visibility)
+              AND i.price >= COALESCE(:minPrice, i.price)
+              AND i.price <= COALESCE(:maxPrice, i.price)
+              AND se.people_limit >= COALESCE(:minPeopleLimit, se.people_limit)
+              AND se.people_limit <= COALESCE(:maxPeopleLimit, se.people_limit)
+              AND se.event_date >= COALESCE(:startDate, se.event_date)
+              AND se.event_date <= COALESCE(:endDate, se.event_date)
+            """,
+            nativeQuery = true
+    )
     Page<SportEvent> searchAdvanced(
             @Param("search") String search,
             @Param("organizerId") Long organizerId,
@@ -43,22 +73,42 @@ public interface SportEventRepository extends JpaRepository<SportEvent, Long> {
             Pageable pageable
     );
 
-    @Query("""
-        SELECT e
-        FROM SportEvent e
-        WHERE (
-            6371 * acos(
-                cos(radians(:lat)) *
-                cos(radians(e.mapObject.latitude)) *
-                cos(radians(e.mapObject.longitude) - radians(:lng)) +
-                sin(radians(:lat)) *
-                sin(radians(e.mapObject.latitude))
-            )
-        ) <= :radius
-          AND (:startDate IS NULL OR e.eventDate >= :startDate)
-          AND (:endDate IS NULL OR e.eventDate <= :endDate)
-        ORDER BY e.eventDate ASC
-    """)
+    @Query(
+            value = """
+            SELECT se.*
+            FROM sport_event se
+            JOIN map_object mo ON mo.id = se.map_object_id
+            WHERE (
+                6371 * acos(
+                    cos(radians(:lat)) *
+                    cos(radians(mo.latitude)) *
+                    cos(radians(mo.longitude) - radians(:lng)) +
+                    sin(radians(:lat)) *
+                    sin(radians(mo.latitude))
+                )
+            ) <= :radius
+              AND se.event_date >= COALESCE(:startDate, se.event_date)
+              AND se.event_date <= COALESCE(:endDate, se.event_date)
+            ORDER BY se.event_date ASC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM sport_event se
+            JOIN map_object mo ON mo.id = se.map_object_id
+            WHERE (
+                6371 * acos(
+                    cos(radians(:lat)) *
+                    cos(radians(mo.latitude)) *
+                    cos(radians(mo.longitude) - radians(:lng)) +
+                    sin(radians(:lat)) *
+                    sin(radians(mo.latitude))
+                )
+            ) <= :radius
+              AND se.event_date >= COALESCE(:startDate, se.event_date)
+              AND se.event_date <= COALESCE(:endDate, se.event_date)
+            """,
+            nativeQuery = true
+    )
     Page<SportEvent> findEventsNearby(
             @Param("lat") BigDecimal lat,
             @Param("lng") BigDecimal lng,

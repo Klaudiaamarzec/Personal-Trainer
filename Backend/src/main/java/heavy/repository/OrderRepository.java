@@ -14,10 +14,21 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT o FROM Order o WHERE o.customer.userId = :customerId ORDER BY o.createdAt DESC")
     List<Order> findByCustomerId(@Param("customerId") Long customerId);
 
-    @Query("SELECT o FROM Order o WHERE o.status = :status ORDER BY o.createdAt DESC")
+    @Query(value = """
+    SELECT *
+    FROM orders o
+    WHERE o.status = CAST(:#{#status.name()} AS payment_status)
+    ORDER BY o.created_at DESC
+""", nativeQuery = true)
     List<Order> findByStatus(@Param("status") PaymentStatus status);
 
-    @Query("SELECT o FROM Order o WHERE o.status = :status AND o.customer.userId = :customerId ORDER BY o.createdAt DESC")
+    @Query(value = """
+    SELECT *
+    FROM orders o
+    WHERE o.status = CAST(:#{#status.name()} AS payment_status)
+      AND o.customer_id = :customerId
+    ORDER BY o.created_at DESC
+""", nativeQuery = true)
     List<Order> findByCustomerAndStatus(@Param("customerId") Long customerId, @Param("status") PaymentStatus status);
 
     Optional<Order> findTopByCustomer_UserIdOrderByCreatedAtDesc(Long customerId);

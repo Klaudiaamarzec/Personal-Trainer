@@ -16,7 +16,12 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByOrder_Customer_UserId(Long userId);
 
-    List<Payment> findByStatus(PaymentStatus status);
+    @Query(value = """
+    SELECT *
+    FROM payment p
+    WHERE p.status = CAST(:#{#status.name()} AS payment_status)
+""", nativeQuery = true)
+    List<Payment> findByStatus(@Param("status") PaymentStatus status);
 
     Optional<Payment> findByExternalTransactionId(String externalTransactionId);
 
@@ -24,16 +29,24 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByCreatedAtAfter(LocalDateTime date);
 
-    @Query("""
-    SELECT p
-    FROM Payment p
-    WHERE p.status = 'PAID'
-      AND p.paidAt IS NOT NULL
-""")
+    @Query(value = """
+    SELECT *
+    FROM payment p
+    WHERE p.status = CAST('PAID' AS payment_status)
+      AND p.paid_at IS NOT NULL
+""", nativeQuery = true)
     List<Payment> findAllPaidPayments();
 
     // Check if order is paid
-    boolean existsByOrder_IdAndStatus(Long orderId, PaymentStatus status);
+    @Query(value = """
+    SELECT EXISTS(
+        SELECT 1
+        FROM payment p
+        WHERE p.order_id = :orderId
+          AND p.status = CAST(:#{#status.name()} AS payment_status)
+    )
+""", nativeQuery = true)
+    boolean existsByOrder_IdAndStatus(@Param("orderId") Long orderId, @Param("status") PaymentStatus status);
 
     Optional<Payment> findTopByOrder_IdOrderByCreatedAtDesc(Long orderId);
 }

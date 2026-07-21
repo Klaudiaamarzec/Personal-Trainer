@@ -22,34 +22,46 @@ public interface TrainerSubscriptionRepository extends JpaRepository<TrainerSubs
 
     Optional<TrainerSubscription> findByTrainer_UserIdAndCustomer_UserId(Long trainerId, Long customerId);
 
-    @Query("""
-        SELECT ts
-        FROM TrainerSubscription ts
-        WHERE ts.trainer.userId = :trainerId
-          AND ts.endDate > CURRENT_TIMESTAMP
-          AND ts.status = 'ACTIVE'
-    """)
+    @Query(value = """
+    SELECT *
+    FROM trainer_subscription ts
+    WHERE ts.trainer_id = :trainerId
+      AND ts.end_date > CURRENT_TIMESTAMP
+      AND ts.status = CAST('ACTIVE' AS subscription_status)
+""", nativeQuery = true)
     List<TrainerSubscription> findActiveSubscriptionsByTrainer(@Param("trainerId") Long trainerId);
 
-    @Query("""
-        SELECT ts
-        FROM TrainerSubscription ts
-        WHERE ts.customer.userId = :customerId
-          AND ts.endDate > CURRENT_TIMESTAMP
-          AND ts.status = 'ACTIVE'
-    """)
+    @Query(value = """
+    SELECT *
+    FROM trainer_subscription ts
+    WHERE ts.customer_id = :customerId
+      AND ts.end_date > CURRENT_TIMESTAMP
+      AND ts.status = CAST('ACTIVE' AS subscription_status)
+""", nativeQuery = true)
     List<TrainerSubscription> findActiveSubscriptionsByCustomer(@Param("customerId") Long customerId);
 
-    @Query("""
-        SELECT ts
-        FROM TrainerSubscription ts
-        WHERE (:trainerId IS NULL OR ts.trainer.userId = :trainerId)
-          AND (:customerId IS NULL OR ts.customer.userId = :customerId)
-          AND (:status IS NULL OR ts.status = :status)
-          AND (:startDate IS NULL OR ts.startDate >= :startDate)
-          AND (:endDate IS NULL OR ts.endDate <= :endDate)
-        ORDER BY ts.endDate DESC
-    """)
+    @Query(
+            value = """
+            SELECT *
+            FROM trainer_subscription ts
+            WHERE ts.trainer_id = COALESCE(:trainerId, ts.trainer_id)
+              AND ts.customer_id = COALESCE(:customerId, ts.customer_id)
+              AND ts.status = COALESCE(CAST(:#{#status?.name()} AS subscription_status), ts.status)
+              AND ts.start_date >= COALESCE(:startDate, ts.start_date)
+              AND ts.end_date <= COALESCE(:endDate, ts.end_date)
+            ORDER BY ts.end_date DESC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM trainer_subscription ts
+            WHERE ts.trainer_id = COALESCE(:trainerId, ts.trainer_id)
+              AND ts.customer_id = COALESCE(:customerId, ts.customer_id)
+              AND ts.status = COALESCE(CAST(:#{#status?.name()} AS subscription_status), ts.status)
+              AND ts.start_date >= COALESCE(:startDate, ts.start_date)
+              AND ts.end_date <= COALESCE(:endDate, ts.end_date)
+            """,
+            nativeQuery = true
+    )
     Page<TrainerSubscription> searchAdvanced(
             @Param("trainerId") Long trainerId,
             @Param("customerId") Long customerId,
