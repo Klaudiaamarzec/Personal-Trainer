@@ -63,11 +63,6 @@ public class ProfileController {
         return toProfileResponseDto(profileService.getProfileByUserId(userId));
     }
 
-    @GetMapping("/by-login")
-    public ProfileResponseDto getProfileByLogin(@RequestParam String login) {
-        return toProfileResponseDto(profileService.getProfileByLogin(login));
-    }
-
     @GetMapping("/search")
     public Page<ProfileResponseDto> searchAdvanced(
             @RequestParam(required = false) String search,

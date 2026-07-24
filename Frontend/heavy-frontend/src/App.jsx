@@ -1,66 +1,49 @@
-import { useMemo, useState } from 'react'
-import CustomerAccountView from './Customer/CustomerAccountView'
-import TrainerAccountView from './Trainer/TrainerAccountView'
-import SportsFacilityAccountView from './SportsFacility/SportsFacilityAccountView'
+import { useEffect, useMemo, useState } from 'react'
+import LoginSection from './features/auth/LoginSection'
+import RegisterSection from './features/auth/RegisterSection'
+import SecuritySection from './features/account/SecuritySection'
+import ProfileAccountSection from './features/account/ProfileAccountSection'
+import PublicSearchSection from './features/search/PublicSearchSection'
+import MainHeader from './features/layout/MainHeader'
+import HomeSlides from './features/home/HomeSlides.jsx'
+import HighlightsSection from './features/home/HighlightsSection'
+import {
+  emptyLogin,
+  emptyPasswordChange,
+  emptyProfileUpdate,
+  emptyRegister,
+  emptySearchFilters,
+  roleLabels,
+} from './shared/profileDefaults'
+import { i18n } from './shared/i18n'
 import './App.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
-const emptyRegister = {
-  userName: '',
-  email: '',
-  password: '',
-  phoneNumber: '',
-  role: 'CUSTOMER',
-  firstName: '',
-  lastName: '',
-  city: '',
-  country: '',
-  bio: '',
-  experience: '',
-  hasCertificate: false,
-  facilityName: '',
-  facilityDescription: '',
-  facilityWebsite: '',
-}
-
-const emptyLogin = { login: '', password: '' }
-const emptyPasswordChange = { currentPassword: '', newPassword: '' }
-const emptyProfileUpdate = {
-  email: '',
-  phoneNumber: '',
-  firstName: '',
-  lastName: '',
-  city: '',
-  country: '',
-  bio: '',
-  experience: '',
-  hasCertificate: false,
-  facilityName: '',
-  facilityDescription: '',
-  facilityWebsite: '',
-}
-
 function App() {
   const [page, setPage] = useState('home')
-  const [accountTab, setAccountTab] = useState('mine')
+  const [language, setLanguage] = useState('pl')
+  const [headerTheme, setHeaderTheme] = useState('dark')
   const [showPasswordForm, setShowPasswordForm] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [auth, setAuth] = useState(null)
   const [myProfile, setMyProfile] = useState(null)
-  const [publicProfile, setPublicProfile] = useState(null)
-  const [lookupLogin, setLookupLogin] = useState('')
-  const [registerForm, setRegisterForm] = useState(emptyRegister)
+  const [publicProfiles, setPublicProfiles] = useState([])
+  const [selectedPublicProfile, setSelectedPublicProfile] = useState(null)
+  const [searchFilters, setSearchFilters] = useState(emptySearchFilters)
+  const [registerForm, setResgisterForm] = useState(emptyRegister)
   const [loginForm, setLoginForm] = useState(emptyLogin)
   const [updateForm, setUpdateForm] = useState(emptyProfileUpdate)
   const [passwordForm, setPasswordForm] = useState(emptyPasswordChange)
 
+  const t = i18n[language]
   const isLogged = Boolean(auth?.sessionToken && myProfile?.userId)
   const canShowTrainerFields = useMemo(() => registerForm.role === 'TRAINER', [registerForm.role])
   const canShowFacilityFields = useMemo(() => registerForm.role === 'SPORTS_FACILITY', [registerForm.role])
   const hasValue = (value) => value !== null && value !== undefined && (typeof value !== 'string' || value.trim() !== '')
+  const translateRole = (role) => roleLabels[role] || role
 
   const clearMessages = () => {
     setError('')
@@ -94,9 +77,7 @@ function App() {
       return response.json()
     } catch (err) {
       if (err instanceof TypeError) {
-        throw new Error(
-          'Nie można połączyć się z backendem. Sprawdź czy backend działa na porcie 8080 oraz czy CORS jest włączony.'
-        )
+        throw new Error('Nie można połączyć się z backendem. Sprawdź czy backend działa na porcie 8080 oraz czy CORS jest włączony.')
       }
       throw err
     }
@@ -136,8 +117,7 @@ function App() {
       setAuth(data)
       setMyProfile(data.profile)
       preloadUpdateForm(data.profile)
-      setPage('account')
-      setAccountTab('mine')
+      setPage('home')
       setSuccess('Konto utworzone i zalogowane.')
     } catch (err) {
       setError(err.message)
@@ -158,8 +138,7 @@ function App() {
       setAuth(data)
       setMyProfile(data.profile)
       preloadUpdateForm(data.profile)
-      setPage('account')
-      setAccountTab('mine')
+      setPage('home')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -170,8 +149,9 @@ function App() {
   const logout = () => {
     setAuth(null)
     setMyProfile(null)
-    setPublicProfile(null)
-    setLookupLogin('')
+    setPublicProfiles([])
+    setSelectedPublicProfile(null)
+    setSearchFilters(emptySearchFilters)
     setPasswordForm(emptyPasswordChange)
     setShowPasswordForm(false)
     setPage('home')
@@ -238,20 +218,99 @@ function App() {
     }
   }
 
-  const fetchPublicByLogin = async (e) => {
+  const fetchAdvancedProfiles = async (e) => {
     e.preventDefault()
-    if (!lookupLogin.trim()) return
     clearMessages()
     setLoading(true)
     try {
-      const data = await request(`/api/profile/by-login?login=${encodeURIComponent(lookupLogin.trim())}`)
-      setPublicProfile(data)
+      const roles = Object.entries(searchFilters.roles)
+        .filter(([, checked]) => checked)
+        .map(([role]) => role)
+
+      const baseParams = new URLSearchParams()
+      if (hasValue(searchFilters.search)) baseParams.set('search', searchFilters.search.trim())
+      if (hasValue(searchFilters.country)) baseParams.set('country', searchFilters.country.trim())
+      if (hasValue(searchFilters.city)) baseParams.set('city', searchFilters.city.trim())
+      if (searchFilters.hasCertificate) baseParams.set('hasCertificate', 'true')
+      if (hasValue(searchFilters.minExperience)) baseParams.set('minExperience', String(Number(searchFilters.minExperience)))
+      if (hasValue(searchFilters.maxExperience)) baseParams.set('maxExperience', String(Number(searchFilters.maxExperience)))
+      if (Number(searchFilters.minRating) > 0) baseParams.set('minRating', String(Number(searchFilters.minRating)))
+      if (hasValue(searchFilters.facilityName)) baseParams.set('facilityName', searchFilters.facilityName.trim())
+      baseParams.set('size', '50')
+
+      const roleQueries = roles.length === 0 || roles.length === 3 ? [null] : roles
+      const pages = await Promise.all(
+        roleQueries.map(async (role) => {
+          const params = new URLSearchParams(baseParams)
+          if (role) params.set('role', role)
+          return request(`/api/profile/search?${params.toString()}`)
+        })
+      )
+
+      const merged = new Map()
+      pages.forEach((pageResult) => {
+        ;(pageResult?.content || []).forEach((profile) => {
+          if (!merged.has(profile.userId)) {
+            merged.set(profile.userId, profile)
+          }
+        })
+      })
+
+      const results = Array.from(merged.values())
+      setPublicProfiles(results)
+      setSelectedPublicProfile(results[0] ?? null)
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
   }
+
+  const clearPublicSearch = () => {
+    setSearchFilters(emptySearchFilters)
+    setPublicProfiles([])
+    setSelectedPublicProfile(null)
+  }
+
+  const navigateToSection = (id) => {
+    if (page !== 'home') {
+      setPage('home')
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const section = document.getElementById(id)
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }, 100)
+      })
+      return
+    }
+    const section = document.getElementById(id)
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  useEffect(() => {
+    if (page !== 'home') {
+      setHeaderTheme('dark')
+      return
+    }
+
+    const sections = document.querySelectorAll('.app-section')
+    if (!sections.length) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (!visible) return
+        const nextTheme = visible.target.getAttribute('data-header-theme')
+        if (nextTheme) setHeaderTheme(nextTheme)
+      },
+      { threshold: [0.35, 0.55, 0.75] }
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [page, isLogged])
 
   const renderMyAccount = () => {
     if (!myProfile?.role) {
@@ -263,237 +322,104 @@ function App() {
       )
     }
 
-    if (myProfile.role === 'CUSTOMER') {
-      return (
-        <CustomerAccountView
-          profile={myProfile}
-          updateForm={updateForm}
-          loading={loading}
-          onRefresh={refreshMyProfile}
-          onUpdateProfile={onUpdateProfile}
-          setUpdateForm={setUpdateForm}
-        />
-      )
-    }
-
-    if (myProfile.role === 'TRAINER') {
-      return (
-        <TrainerAccountView
-          profile={myProfile}
-          updateForm={updateForm}
-          loading={loading}
-          onRefresh={refreshMyProfile}
-          onUpdateProfile={onUpdateProfile}
-          setUpdateForm={setUpdateForm}
-        />
-      )
-    }
-
     return (
-      <SportsFacilityAccountView
+      <ProfileAccountSection
         profile={myProfile}
         updateForm={updateForm}
         loading={loading}
         onRefresh={refreshMyProfile}
         onUpdateProfile={onUpdateProfile}
         setUpdateForm={setUpdateForm}
+        roleLabel={translateRole(myProfile.role)}
       />
     )
   }
 
   return (
     <div className="page">
-      <header className="topbar">
-        <div>
-          <h1>WeTrain</h1>
-          <p>Twoja sportowa przygoda zaczyna się tutaj.</p>
-        </div>
-        <nav className="topmenu">
-          <button type="button" className={page === 'home' ? 'active' : ''} onClick={() => setPage('home')}>Strona główna</button>
-          {!isLogged && (
-            <>
-              <button type="button" className={page === 'login' ? 'active' : ''} onClick={() => setPage('login')}>Logowanie</button>
-              <button type="button" className={page === 'register' ? 'active' : ''} onClick={() => setPage('register')}>Rejestracja</button>
-            </>
-          )}
-          {isLogged && (
-            <>
-              <button type="button" className={page === 'account' ? 'active' : ''} onClick={() => setPage('account')}>Moje konto</button>
-              <button type="button" className="secondary-button" onClick={logout}>Wyloguj</button>
-            </>
-          )}
-        </nav>
-      </header>
+      <MainHeader
+        theme={headerTheme}
+        isLogged={isLogged}
+        language={language}
+        onLanguageChange={setLanguage}
+        onNavigateSection={navigateToSection}
+        onGoHome={() => setPage('home')}
+        onGoAccount={() => setPage('account')}
+        onGoLogin={() => setPage('login')}
+        onGoRegister={() => setPage('register')}
+        onLogout={logout}
+        t={t}
+      />
 
-      {error && <div className="alert error">{error}</div>}
-      {success && <div className="alert success">{success}</div>}
+      <main className="main-content">
+        {error && <div className="alert error">{error}</div>}
+        {success && <div className="alert success">{success}</div>}
 
-      {page === 'home' && (
-        <section className="hero card">
-          <h2>Zacznijmy przygodę</h2>
-          <p>Wkrótce na stronie głównej będą wyświetlani trenerzy i ich oferty. Teraz możesz założyć konto i uzupełnić profil.</p>
-          {!isLogged && (
-            <div className="hero-actions">
-              <button type="button" onClick={() => setPage('login')}>Zaloguj się</button>
-              <button type="button" className="secondary-button" onClick={() => setPage('register')}>Zarejestruj się</button>
-            </div>
-          )}
-          {isLogged && (
-            <div className="hero-actions">
-              <button type="button" onClick={() => setPage('account')}>Przejdź do Mojego konta</button>
-            </div>
-          )}
-        </section>
-      )}
-
-      {page === 'login' && !isLogged && (
-        <section className="grid">
-          <article className="card">
-            <h2>Logowanie</h2>
-            <form onSubmit={onLogin}>
-              <label>Login lub email<input required value={loginForm.login} onChange={(e) => setLoginForm((s) => ({ ...s, login: e.target.value }))} /></label>
-              <label>Hasło<input required type="password" minLength={8} value={loginForm.password} onChange={(e) => setLoginForm((s) => ({ ...s, password: e.target.value }))} /></label>
-              <button type="submit" disabled={loading}>Zaloguj</button>
-            </form>
-          </article>
-        </section>
-      )}
-
-      {page === 'register' && !isLogged && (
-        <section className="grid">
-          <article className="card">
-            <h2>Rejestracja</h2>
-            <form onSubmit={onRegister}>
-              <div className="form-row">
-                <label>Username<input required value={registerForm.userName} onChange={(e) => setRegisterForm((s) => ({ ...s, userName: e.target.value }))} /></label>
-                <label>Email<input required type="email" value={registerForm.email} onChange={(e) => setRegisterForm((s) => ({ ...s, email: e.target.value }))} /></label>
-              </div>
-              <div className="form-row">
-                <label>Hasło<input required minLength={8} type="password" value={registerForm.password} onChange={(e) => setRegisterForm((s) => ({ ...s, password: e.target.value }))} /></label>
-                <label>Telefon<input value={registerForm.phoneNumber} onChange={(e) => setRegisterForm((s) => ({ ...s, phoneNumber: e.target.value }))} /></label>
-              </div>
-              <label>
-                Typ konta
-                <select value={registerForm.role} onChange={(e) => setRegisterForm((s) => ({ ...s, role: e.target.value }))}>
-                  <option value="CUSTOMER">CUSTOMER</option>
-                  <option value="TRAINER">TRAINER</option>
-                  <option value="SPORTS_FACILITY">SPORTS_FACILITY</option>
-                </select>
-              </label>
-              <div className="form-row">
-                <label>Imię<input value={registerForm.firstName} onChange={(e) => setRegisterForm((s) => ({ ...s, firstName: e.target.value }))} /></label>
-                <label>Nazwisko<input value={registerForm.lastName} onChange={(e) => setRegisterForm((s) => ({ ...s, lastName: e.target.value }))} /></label>
-              </div>
-
-              {canShowTrainerFields && (
-                <>
-                  <div className="form-row">
-                    <label>Miasto<input value={registerForm.city} onChange={(e) => setRegisterForm((s) => ({ ...s, city: e.target.value }))} /></label>
-                    <label>Kraj<input value={registerForm.country} onChange={(e) => setRegisterForm((s) => ({ ...s, country: e.target.value }))} /></label>
-                  </div>
-                  <div className="form-row">
-                    <label>Doświadczenie<input type="number" min={0} value={registerForm.experience} onChange={(e) => setRegisterForm((s) => ({ ...s, experience: e.target.value }))} /></label>
-                    <label className="checkbox"><input type="checkbox" checked={registerForm.hasCertificate} onChange={(e) => setRegisterForm((s) => ({ ...s, hasCertificate: e.target.checked }))} />Certyfikat</label>
-                  </div>
-                  <label>Bio<textarea rows={3} value={registerForm.bio} onChange={(e) => setRegisterForm((s) => ({ ...s, bio: e.target.value }))} /></label>
-                </>
-              )}
-
-              {canShowFacilityFields && (
-                <>
-                  <label>Nazwa obiektu<input required value={registerForm.facilityName} onChange={(e) => setRegisterForm((s) => ({ ...s, facilityName: e.target.value }))} /></label>
-                  <label>Opis obiektu<textarea rows={3} value={registerForm.facilityDescription} onChange={(e) => setRegisterForm((s) => ({ ...s, facilityDescription: e.target.value }))} /></label>
-                  <label>Website obiektu<input value={registerForm.facilityWebsite} onChange={(e) => setRegisterForm((s) => ({ ...s, facilityWebsite: e.target.value }))} /></label>
-                </>
-              )}
-              <button type="submit" disabled={loading}>Utwórz konto</button>
-            </form>
-          </article>
-        </section>
-      )}
-
-      {page === 'account' && isLogged && (
-        <>
-          <nav className="subtabs">
-            <button type="button" className={accountTab === 'mine' ? 'active' : ''} onClick={() => setAccountTab('mine')}>
-              Mój profil
-            </button>
-            <button type="button" className={accountTab === 'public' ? 'active' : ''} onClick={() => setAccountTab('public')}>
-              Czyjś profil
-            </button>
-          </nav>
-
-          {accountTab === 'mine' && (
-            <section className="grid profile-grid">
-              {renderMyAccount()}
-              <article className="card">
-                <h2>Bezpieczeństwo</h2>
-                <button type="button" className="secondary-button" onClick={() => setShowPasswordForm((current) => !current)}>
-                  {showPasswordForm ? 'Ukryj zmianę hasła' : 'Zmień hasło'}
-                </button>
-                {showPasswordForm && (
-                  <form onSubmit={onChangePassword} className="inline-form">
-                    <label>Aktualne hasło<input type="password" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm((s) => ({ ...s, currentPassword: e.target.value }))} /></label>
-                    <label>Nowe hasło<input type="password" minLength={8} value={passwordForm.newPassword} onChange={(e) => setPasswordForm((s) => ({ ...s, newPassword: e.target.value }))} /></label>
-                    <button type="submit" disabled={loading}>Zapisz nowe hasło</button>
-                  </form>
+        {page === 'home' && (
+          <>
+            <HomeSlides
+              t={t}
+              isLogged={isLogged}
+              onPrimary={() => navigateToSection('search')}
+              onSecondary={() => setPage('register')}
+            />
+            <HighlightsSection t={t} />
+            <section id="search" className="app-section search-section" data-header-theme="dark">
+              <div className="content-wrap">
+                <h2>{t.searchSectionTitle}</h2>
+                {!isLogged && <p className="hint large">{t.searchLoginHint}</p>}
+                {isLogged && (
+                  <PublicSearchSection
+                    searchFilters={searchFilters}
+                    setSearchFilters={setSearchFilters}
+                    onSearch={fetchAdvancedProfiles}
+                    onClear={clearPublicSearch}
+                    loading={loading}
+                    publicProfiles={publicProfiles}
+                    selectedPublicProfile={selectedPublicProfile}
+                    onSelectProfile={setSelectedPublicProfile}
+                    translateRole={translateRole}
+                  />
                 )}
-              </article>
+              </div>
             </section>
-          )}
+          </>
+        )}
 
-          {accountTab === 'public' && (
-            <section className="grid profile-grid">
-              <article className="card">
-                <h2>Szukaj użytkownika</h2>
-                <form onSubmit={fetchPublicByLogin}>
-                  <label>Login lub email<input value={lookupLogin} onChange={(e) => setLookupLogin(e.target.value)} /></label>
-                  <button type="submit" disabled={loading}>Szukaj po loginie/emailu</button>
-                </form>
-              </article>
-              <article className="card">
-                <h2>Dane użytkownika</h2>
-                {!publicProfile && <p className="hint">Wyszukaj profil, aby zobaczyć szczegóły.</p>}
-                {publicProfile && (
-                  <div className="profile-preview">
-                    {hasValue(publicProfile.role) && <p><strong>Rola:</strong> {publicProfile.role}</p>}
-                    {hasValue(publicProfile.userName) && <p><strong>Login:</strong> {publicProfile.userName}</p>}
-                    {hasValue(publicProfile.email) && <p><strong>Email:</strong> {publicProfile.email}</p>}
-                    {hasValue(publicProfile.phoneNumber) && <p><strong>Telefon:</strong> {publicProfile.phoneNumber}</p>}
+        {page === 'login' && !isLogged && (
+          <LoginSection
+            loginForm={loginForm}
+            setLoginForm={setLoginForm}
+            onLogin={onLogin}
+            loading={loading}
+          />
+        )}
 
-                    {(publicProfile.role === 'CUSTOMER' || publicProfile.role === 'TRAINER') && hasValue(publicProfile.firstName) && (
-                      <p><strong>Imię:</strong> {publicProfile.firstName}</p>
-                    )}
-                    {(publicProfile.role === 'CUSTOMER' || publicProfile.role === 'TRAINER') && hasValue(publicProfile.lastName) && (
-                      <p><strong>Nazwisko:</strong> {publicProfile.lastName}</p>
-                    )}
+        {page === 'register' && !isLogged && (
+          <RegisterSection
+            registerForm={registerForm}
+            setRegisterForm={setRegisterForm}
+            canShowTrainerFields={canShowTrainerFields}
+            canShowFacilityFields={canShowFacilityFields}
+            onRegister={onRegister}
+            loading={loading}
+          />
+        )}
 
-                    {publicProfile.role === 'TRAINER' && hasValue(publicProfile.city) && <p><strong>Miasto:</strong> {publicProfile.city}</p>}
-                    {publicProfile.role === 'TRAINER' && hasValue(publicProfile.country) && <p><strong>Kraj:</strong> {publicProfile.country}</p>}
-                    {publicProfile.role === 'TRAINER' && hasValue(publicProfile.bio) && <p><strong>Bio:</strong> {publicProfile.bio}</p>}
-                    {publicProfile.role === 'TRAINER' && hasValue(publicProfile.experience) && (
-                      <p><strong>Doświadczenie:</strong> {publicProfile.experience}</p>
-                    )}
-                    {publicProfile.role === 'TRAINER' && hasValue(publicProfile.hasCertificate) && (
-                      <p><strong>Certyfikat:</strong> {publicProfile.hasCertificate ? 'Tak' : 'Nie'}</p>
-                    )}
-
-                    {publicProfile.role === 'SPORTS_FACILITY' && hasValue(publicProfile.facilityName) && (
-                      <p><strong>Nazwa obiektu:</strong> {publicProfile.facilityName}</p>
-                    )}
-                    {publicProfile.role === 'SPORTS_FACILITY' && hasValue(publicProfile.facilityDescription) && (
-                      <p><strong>Opis obiektu:</strong> {publicProfile.facilityDescription}</p>
-                    )}
-                    {publicProfile.role === 'SPORTS_FACILITY' && hasValue(publicProfile.facilityWebsite) && (
-                      <p><strong>Website obiektu:</strong> {publicProfile.facilityWebsite}</p>
-                    )}
-                  </div>
-                )}
-              </article>
-            </section>
-          )}
-        </>
-      )}
+        {page === 'account' && isLogged && (
+          <section className="grid profile-grid">
+            {renderMyAccount()}
+            <SecuritySection
+              showPasswordForm={showPasswordForm}
+              setShowPasswordForm={setShowPasswordForm}
+              passwordForm={passwordForm}
+              setPasswordForm={setPasswordForm}
+              onChangePassword={onChangePassword}
+              loading={loading}
+            />
+          </section>
+        )}
+      </main>
     </div>
   )
 }
